@@ -83,6 +83,45 @@ function estimateReadMinutes(record) {
   return Math.max(3, Math.ceil(plainText.length / 500));
 }
 
+function normalizeArticleText(value, isHtml = false) {
+  const namedEntities = { amp: '&', apos: "'", gt: '>', lt: '<', nbsp: ' ', quot: '"' };
+  const text = String(value || '');
+  return (isHtml ? text.replace(/<[^>]*>/g, ' ') : text)
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, value) => {
+      if (value[0] !== '#') return namedEntities[value.toLowerCase()] || ' ';
+      const codePoint = value[1].toLowerCase() === 'x'
+        ? Number.parseInt(value.slice(2), 16)
+        : Number.parseInt(value.slice(1), 10);
+      return Number.isFinite(codePoint) && codePoint <= 0x10ffff
+        ? String.fromCodePoint(codePoint)
+        : ' ';
+    })
+    .replace(/\s+/g, '')
+    .toLowerCase();
+}
+
+function articleDeckRepeatsInBody(description, body) {
+  const normalizedDescription = normalizeArticleText(description);
+  if (normalizedDescription.length < 80) return false;
+
+  const normalizedBody = normalizeArticleText(body, true);
+  if (normalizedBody.includes(normalizedDescription)) return true;
+
+  const matches = new Uint32Array(normalizedBody.length + 1);
+  let longestMatch = 0;
+  for (let descriptionIndex = 0; descriptionIndex < normalizedDescription.length; descriptionIndex += 1) {
+    for (let bodyIndex = normalizedBody.length; bodyIndex > 0; bodyIndex -= 1) {
+      if (normalizedDescription[descriptionIndex] === normalizedBody[bodyIndex - 1]) {
+        matches[bodyIndex] = matches[bodyIndex - 1] + 1;
+        longestMatch = Math.max(longestMatch, matches[bodyIndex]);
+      } else {
+        matches[bodyIndex] = 0;
+      }
+    }
+  }
+  return longestMatch >= 80 && longestMatch / normalizedDescription.length >= 0.35;
+}
+
 function formatShortDate(date) {
   const match = String(date || '').match(/^(\d{4})[.-](\d{1,2})[.-](\d{1,2})$/);
   return match ? `${match[1]}.${match[2].padStart(2, '0')}.${match[3].padStart(2, '0')}` : String(date || '');
@@ -156,6 +195,9 @@ for (const record of records) {
   const title = escapeHtml(record.title);
   const description = escapeHtml(record.description || `${record.title}，作者的一篇 CSDN 原创博客。`);
   const body = record.html || '<p>原文页面正文为空。</p>';
+  const articleDeck = articleDeckRepeatsInBody(record.description, body)
+    ? ''
+    : `<p class="article-deck">${description}</p>`;
   const source = record.source === 'author'
     ? `<p class="article-source">原创文章 · 作者：${escapeHtml(record.author || '李鱼强')}</p>`
     : `<p class="article-source">原文作者：<a href="${escapeHtml(record.url)}" target="_blank" rel="noreferrer">一条大咸咸鱼 · CSDN 原文</a>${record.license ? `。许可：<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>` : ''}。</p>`;
@@ -190,7 +232,7 @@ for (const record of records) {
         <header class="article-reader-header">
           <p class="eyebrow">/ ${escapeHtml(category.label)} · ${escapeHtml(record.date || '博客笔记')}</p>
           <h1>${title}</h1>
-          <p class="article-deck">${description}</p>
+          ${articleDeck}
           <div class="article-meta"><span>${escapeHtml(record.author || '一条大咸咸鱼')}</span><span>${escapeHtml(record.date || '')}</span></div>
         </header>
         <div class="article-body">${body}</div>
