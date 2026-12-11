@@ -18,6 +18,8 @@ const authChoices = [...root.querySelectorAll("[data-auth-mode]")];
 const authForms = { login: loginForm, signup: signupForm };
 let authMode = null;
 let isAdmin = false;
+// 全局 Supabase 客户端，供留言、回复、删除等函数共同使用
+let supabase = null;
 const isConfigured = Boolean(
   config.supabaseUrl &&
   config.supabaseAnonKey &&
@@ -229,7 +231,10 @@ if (!isConfigured) {
     button.disabled = true;
   });
 } else {
-  const supabase = createClient(config.supabaseUrl, config.supabaseAnonKey);
+  supabase = createClient(
+  config.supabaseUrl,
+  config.supabaseAnonKey
+);
   let verificationPending = false;
 
   async function loadMessages() {
