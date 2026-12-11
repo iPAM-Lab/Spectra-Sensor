@@ -29,11 +29,12 @@
       <header class="site-header">
         <a class="brand" href="#top"><span class="brand-mark"><i></i><i></i><i></i><i></i><i></i></span><span>谱见 <small>SPECTRA NOTES</small></span></a>
         <nav class="main-nav">
-          <a href="#notes">理论笔记
+          <a href="#theory">理论笔记
 </a>
           <a href="#code">代码实验室</a>
           <a href="#papers">论文解读</a>
           <a href="#about">关于我</a>
+          <a href="#guestbook">留言板</a>
         </nav>
         <button class="menu-toggle" aria-label="打开菜单" aria-expanded="false">☰</button>
       </header>
@@ -44,9 +45,9 @@
           <div class="hero-copy">
             <p class="eyebrow"><span class="eyebrow-dot"></span>光谱分析·个人研究札记</p>
             <h1>把不可见的光，<br><em>读成可理解的信号。</em></h1>
-            <p class="hero-intro">我是李鱼强，一名从事于工业过程智能感知与分析的研究者。这里记录我的个人学习感悟、代码实验、信息分享，以及那些值得慢慢读的论文。</p>
+            <p class="hero-intro">我是一名从事于工业过程智能感知与分析的研究者，这里记录我的个人学习心得、代码实验、信息分享，以及部分最新的研究论文。</p>
             <div class="hero-actions">
-              <a class="button button-primary" href="#notes">浏览最新笔记 <span>↓</span></a>
+              <a class="button button-primary" href="#theory">浏览最新笔记 <span>↓</span></a>
               <a class="text-link" href="#about">认识我 <span>↗</span></a>
             </div>
             <div class="hero-meta">
@@ -82,7 +83,7 @@
           </div>
         </section>
 
-        <!-- 内容地图：三张主题卡片；链接对应下面的栏目 ID。 -->
+        <!-- 内容地图暂时隐藏；恢复时移除此处的注释。
         <section class="topic-strip section-pad" id="notes">
           <div class="section-heading">
             <div>
@@ -127,13 +128,14 @@
             <span class="card-arrow">↗</span></a>
           </div>
         </section>
+        -->
 
         <!-- 博客索引：复制一条链接即可增加文章；修改 href 指向真实原文。 -->
         <section class="blog-index section-pad" id="blog-index">
           <div class="section-heading compact">
             <div>
               <p class="eyebrow"><span class="eyebrow-dot"></span>博客索引</p>
-              <h2>按主题找到你的下一篇</h2>
+              <h2>按主题找到你感兴趣的内容</h2>
             </div>
             <div class="section-actions">
               <a class="text-link" href="https://github.com/iPAM-Lab/Spectra-Sensor/new/main/posts" target="_blank" rel="noreferrer">在 GitHub 写新博文 <span>＋</span></a>
@@ -244,7 +246,7 @@
               <p class="eyebrow"><span class="eyebrow-dot"></span>最近更新</p>
               <h2>值得从这里开始</h2>
             </div>
-            <a class="text-link" href="#notes">查看全部笔记 <span>↗</span></a>
+            <a class="text-link" href="all-articles.html">查看全部笔记 <span>↗</span></a>
           </div>
           <div class="latest-layout">
             <article class="feature-article">
@@ -299,7 +301,7 @@
             <p class="eyebrow"><span class="eyebrow-dot"></span>代码实验室</p>
             <h2>让每个<br><em>分析步骤</em><br>都可复现。</h2>
             <p>一些我在研究中反复使用的小工具，开放给同样在读谱的你。复制、运行，然后按你的分析继续探索。</p>
-            <a class="button button-light" href="#">进入 GitHub <span>↗</span></a>
+            <a class="button button-light" href="https://github.com/iPAM-Lab" target="_blank">进入 GitHub <span>↗</span></a>
           </div>
           <div class="code-window">
             <div class="code-toolbar">
@@ -351,24 +353,147 @@ clean = <span class="syntax-blue">preprocess</span>(spectrum)
 
         <!-- 个人介绍：修改姓名、个人照片、简介及统计数字。 -->
         <section class="about-section section-pad" id="about">
-          <div class="about-portrait">
-            <img class="portrait-image" src="images/about-profile.jpg" alt="李鱼强在海边的个人照片">
-            <a class="text-link about-email" href="mailto:yql025@foxmail.com">个人邮箱：yql025@foxmail.com <span>↗</span></a>
-          </div>
-          <div class="about-copy">
-            <p class="eyebrow"><span class="eyebrow-dot"></span>关于我</p>
-            <h2>您好，我是<em>李鱼强。</em></h2>
-            <p>我的研究兴趣在于工业过程智能感知与分析，涉及智能检测装备与技术、系统建模与优化、光谱检测与分析等。自2018年起，我一直在探究光谱分析技术与工业过程的深度结合，并探索将检测光谱转化为可理解的信号。这个空间是我追随内心热爱而创建的分享空间，也期待向阅读朋友学习。</p>
-            <div class="about-facts">
-              <span><b>08</b> 年光谱分析经验</span><span><b id="publicArticleCount">67</b> 篇公开笔记</span><span><b>10</b> 个研究项目</span>
+          <div class="about-intro">
+            <div class="about-portrait">
+              <img class="portrait-image" src="images/about-profile.jpg" alt="李鱼强在海边的个人照片">
+              <a class="about-email" href="mailto:yql025@foxmail.com">联系我： <span>yql025@foxmail.com</span><b aria-hidden="true">↗</b></a>
             </div>
-            <ul class="project-list">
-              <li>基于工业智能操作系统的复杂煤质近红外光谱智能感知与分析方法（横向项目，在研）；</li>
-              <li>基于近红外光谱的复杂油品快评分析方法及工业应用（博士课题）；</li>
-              <li>复杂工业生产过程实时监测及动态调控技术（横向，醋醅发酵过程）；</li>
-              <li>地理标志产品精准甄别技术及产业化应用（食用菌、茶及产品、鱼类、水果）；</li>
-              <li>工业检测分析过程信号精准表征、信息解耦、建模优化及系统应用（长期研究方向）；</li>
-            </ul>
+            <div class="about-copy">
+              <p class="eyebrow"><span class="eyebrow-dot"></span>关于我 / ABOUT</p>
+              <h2>您好，我是<em>李鱼强。</em></h2>
+              <p>我的研究兴趣在于工业过程智能感知与分析，涉及智能检测装备与技术、系统建模与优化、光谱检测与分析等。自2018年起，我一直在探究光谱分析技术与工业过程的深度结合，并探索将检测光谱转化为可理解的信号。这个空间是我追随内心热爱而创建的分享空间，也期待向阅读朋友学习。</p>
+              <div class="about-facts">
+                <span><b>09</b>年光谱分析经验</span>
+                <span><b id="publicArticleCount">67</b>篇公开笔记</span>
+                <span><b>10</b>个研究项目</span>
+              </div>
+              <div class="about-services">
+                <h3>合作与交流</h3>
+                <ul class="about-service-list">
+                  <li>光谱检测应用技术合作</li>
+                  <li>光谱分析原理交流与指导</li>
+                  <li>智能建模与优化产业应用</li>
+                  <li>工业检测仪器及应用交流</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="about-projects">
+            <div class="about-projects-heading">
+              <p class="eyebrow"><span class="eyebrow-dot"></span>研究经历</p>
+            </div>
+            <div class="project-list">
+              <article class="project-card">
+                <span class="project-tag">横向 · 在研</span>
+                <h4>复杂煤质近红外光谱智能感知与分析</h4>
+                <p>基于工业智能操作系统的复杂煤质近红外光谱智能感知与分析方法。</p>
+              </article>
+              <article class="project-card">
+                <span class="project-tag">横向 · 在研</span>
+                <h4>工业过程在线检测传感器</h4>
+                <p>工业过程在线检测传感器选型及布局优化论证分析。</p>
+              </article>
+              <article class="project-card">
+                <span class="project-tag">博士课题</span>
+                <h4>复杂油品快评分析</h4>
+                <p>基于近红外光谱的复杂油品快评分析方法及工业应用。</p>
+              </article>
+              <article class="project-card">
+                <span class="project-tag">横向项目</span>
+                <h4>工业生产过程实时监测</h4>
+                <p>复杂工业生产过程实时监测及动态调控技术，面向醋醅发酵过程。</p>
+              </article>
+              <article class="project-card">
+                <span class="project-tag">产业应用</span>
+                <h4>地理标志产品精准甄别</h4>
+                <p>涉及食用菌、茶及产品、鱼类和水果的精准甄别技术及产业化应用。</p>
+              </article>
+              <article class="project-card project-card-featured">
+                <span class="project-tag">长期研究方向</span>
+                <h4>工业检测分析中的信号与信息</h4>
+                <p>信号精准表征、信息解耦、建模优化及系统应用。</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="guestbook-section section-pad" id="guestbook">
+          <div class="guestbook-shell">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow"><span class="eyebrow-dot"></span>留言板 / GUESTBOOK</p>
+              </div>
+              <p class="section-note">浏览留言与回复；注册并验证邮箱后即可发表留言。</p>
+            </div>
+            <p class="guestbook-status" id="guestbookStatus" role="status" aria-live="polite">正在连接留言板…</p>
+            <div class="guestbook-layout">
+              <section class="guestbook-history" aria-labelledby="guestbookHistoryTitle">
+                <div class="guestbook-history-heading">
+                  <p class="eyebrow"><span class="eyebrow-dot"></span>交流记录</p>
+                  <h3 id="guestbookHistoryTitle">留言与回复</h3>
+                </div>
+                <div class="guestbook-messages" id="guestbookMessages" aria-live="polite">
+                  <p class="guestbook-empty">正在加载留言…</p>
+                </div>
+              </section>
+              <aside class="guestbook-sidebar">
+                <div class="guestbook-auth" id="guestbookAuth">
+                  <div class="guestbook-choices" id="guestbookChoices">
+                    <button class="guestbook-choice" type="button" data-auth-mode="login">
+                      <span class="guestbook-choice-kicker">欢迎回来</span>
+                      <strong>已有账号？点击登录</strong>
+                      <span class="guestbook-choice-arrow" aria-hidden="true">↗</span>
+                    </button>
+                    <button class="guestbook-choice guestbook-choice-accent" type="button" data-auth-mode="signup">
+                      <span class="guestbook-choice-kicker">加入交流</span>
+                      <strong>首次留言？点击注册</strong>
+                      <span class="guestbook-choice-arrow" aria-hidden="true">↗</span>
+                    </button>
+                  </div>
+                  <form class="guestbook-form" id="guestbookSignupForm" hidden>
+                    <div class="guestbook-form-heading">
+                      <h3>创建账号</h3>
+                      <button class="guestbook-back" type="button">返回</button>
+                    </div>
+                    <label for="guestbookSignupName">昵称</label>
+                    <input id="guestbookSignupName" name="displayName" type="text" maxlength="40" autocomplete="nickname" required>
+                    <label for="guestbookSignupEmail">邮箱</label>
+                    <input id="guestbookSignupEmail" name="email" type="email" autocomplete="email" required>
+                    <label for="guestbookSignupPassword">密码（至少 8 位）</label>
+                    <input id="guestbookSignupPassword" name="password" type="password" minlength="8" autocomplete="new-password" required>
+                    <button class="button button-primary" type="submit">注册并发送验证邮件 <span>↗</span></button>
+                  </form>
+                  <form class="guestbook-form" id="guestbookLoginForm" hidden>
+                    <div class="guestbook-form-heading">
+                      <h3>登录留言板</h3>
+                      <button class="guestbook-back" type="button">返回</button>
+                    </div>
+                    <label for="guestbookLoginEmail">邮箱</label>
+                    <input id="guestbookLoginEmail" name="email" type="email" autocomplete="email" required>
+                    <label for="guestbookLoginPassword">密码</label>
+                    <input id="guestbookLoginPassword" name="password" type="password" autocomplete="current-password" required>
+                    <button class="button button-secondary" type="submit">登录留言板 <span>→</span></button>
+                  </form>
+                </div>
+                <div class="guestbook-verify" id="guestbookVerify" hidden>
+                  <p>注册成功！请先到邮箱完成验证，再回来登录留言。</p>
+                </div>
+                <div class="guestbook-content" id="guestbookContent" hidden>
+                  <div class="guestbook-account">
+                    <p id="guestbookAccountLabel"></p>
+                    <button class="text-link" id="guestbookLogout" type="button">退出登录 <span>↗</span></button>
+                  </div>
+                  <form class="guestbook-form guestbook-post-form" id="guestbookPostForm">
+                    <h3>写下你的留言</h3>
+                    <label for="guestbookAuthorName">显示昵称</label>
+                    <input id="guestbookAuthorName" name="displayName" type="text" maxlength="40" required>
+                    <label for="guestbookMessage">留言内容</label>
+                    <textarea id="guestbookMessage" name="message" rows="5" maxlength="1000" required placeholder="写下你想交流的问题或想法（最多 1000 字）"></textarea>
+                    <button class="button button-primary" type="submit">发表留言 <span>↗</span></button>
+                  </form>
+                </div>
+              </aside>
+            </div>
           </div>
         </section>
 
@@ -404,6 +529,8 @@ clean = <span class="syntax-blue">preprocess</span>(spectrum)
     <!-- 页面交互入口：峰位切换、代码复制、订阅反馈与手机菜单。 -->
     <script src="script.js">
     </script>
+    <script src="guestbook-config.js"></script>
+    <script type="module" src="guestbook.js"></script>
     <script>
       if (location.protocol === 'file:') {
         document.getElementById('busuanzi_value_site_pv').textContent = '上线后统计';
