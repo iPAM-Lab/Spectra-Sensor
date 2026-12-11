@@ -2326,9 +2326,66 @@ a {
   margin-bottom: 16px;
 }
 
+/* 留言列表：固定窗口高度，内部独立滚动 */
 .guestbook-messages {
   display: grid;
-  gap: 10px;
+  gap: 12px;
+  max-height: 480px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 10px 8px 2px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a8c5b8 #edf2ec;
+}
+
+/* 留言卡片 */
+.guestbook-message {
+  padding: 16px 18px;
+  border: 1px solid #e4e6df;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(23,44,40,.035);
+}
+
+/* 站长回复：嵌入留言卡片 */
+.guestbook-reply {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-left: 3px solid #75a5ca;
+  border-radius: 0 9px 9px 0;
+  background: #edf5fb;
+}
+
+/* 站长回复编辑框也保留在卡片内 */
+.guestbook-reply-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e8e2eb;
+}
+
+/* 滚动条样式 */
+.guestbook-messages::-webkit-scrollbar {
+  width: 7px;
+}
+
+.guestbook-messages::-webkit-scrollbar-thumb {
+  background: #a8c5b8;
+  border-radius: 10px;
+}
+
+.guestbook-messages::-webkit-scrollbar-track {
+  background: #edf2ec;
+  border-radius: 10px;
+}
+
+/* 手机端适当降低窗口高度 */
+@media(max-width:640px) {
+  .guestbook-messages {
+    max-height: 420px;
+  }
 }
 
 .guestbook-message {
