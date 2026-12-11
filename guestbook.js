@@ -17,6 +17,7 @@ const submitButtons = [...root.querySelectorAll('button[type="submit"]')];
 const authChoices = [...root.querySelectorAll("[data-auth-mode]")];
 const authForms = { login: loginForm, signup: signupForm };
 let authMode = null;
+let isAdmin = false;
 const isConfigured = Boolean(
   config.supabaseUrl &&
   config.supabaseAnonKey &&
@@ -53,7 +54,7 @@ function formatDate(value) {
   }).format(new Date(value));
 }
 
-function renderMessages(messages) {
+function renderMessages(messages, canReply = false) {
   messagesPanel.replaceChildren();
   if (!messages.length) {
     const empty = document.createElement("p");
@@ -96,6 +97,53 @@ function renderMessages(messages) {
       replyBody.textContent = message.owner_reply;
       reply.append(replyHeading, replyBody);
       article.append(reply);
+    }
+
+    if (canReply) {
+      const replyForm = document.createElement("form");
+      replyForm.className = "guestbook-reply-form";
+      const replyLabel = document.createElement("label");
+      replyLabel.textContent = message.owner_reply ? "编辑站长回复" : "回复这条留言";
+      const replyInput = document.createElement("textarea");
+      replyInput.rows = 3;
+      replyInput.maxLength = 2000;
+      replyInput.required = true;
+      replyInput.value = message.owner_reply || "";
+      replyInput.placeholder = "输入对这条留言的回复";
+      const replyButton = document.createElement("button");
+      replyButton.className = "button button-secondary";
+      replyButton.type = "submit";
+      replyButton.textContent = message.owner_reply ? "保存回复" : "发布回复";
+      replyForm.append(replyLabel, replyInput, replyButton);
+      replyForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const replyText = replyInput.value.trim();
+        if (!replyText) {
+          setStatus("回复内容不能为空。", true);
+          replyInput.focus();
+          return;
+        }
+
+        setBusy(replyForm, true);
+        setStatus("正在保存回复…");
+        const { error } = await supabase
+          .from("guestbook_messages")
+          .update({
+            owner_reply: replyText,
+            replied_at: new Date().toISOString()
+          })
+          .eq("id", message.id);
+        setBusy(replyForm, false);
+
+        if (error) {
+          showError(error, "保存回复失败。");
+          return;
+        }
+
+        await loadMessages();
+        setStatus("回复已展示在留言下方。");
+      });
+      article.append(replyForm);
     }
 
     messagesPanel.append(article);
@@ -151,14 +199,15 @@ if (!isConfigured) {
       return;
     }
 
-    renderMessages(data);
+    renderMessages(data, isAdmin);
     setStatus("");
   }
 
   async function updateSession(session) {
     if (!session) {
+      isAdmin = false;
       showGuestbook({ verificationPending });
-      if (!verificationPending) setStatus("");
+      await loadMessages();
       return;
     }
 
@@ -170,18 +219,23 @@ if (!isConfigured) {
     }
 
     if (!data.user?.email_confirmed_at) {
+      isAdmin = false;
       verificationPending = true;
       await supabase.auth.signOut();
       showGuestbook({ verificationPending: true });
-      setStatus("");
+      await loadMessages();
       return;
     }
 
     verificationPending = false;
+    isAdmin = data.user.email?.toLowerCase() === "yql025@foxmail.com";
     authMode = null;
     showGuestbook({ authenticated: true });
-    root.querySelector("#guestbookAccountLabel").textContent = `已登录：${data.user.email}`;
+    root.querySelector("#guestbookAccountLabel").textContent = isAdmin
+      ? `站长已登录：${data.user.email}`
+      : `已登录：${data.user.email}`;
     authorNameInput.value = data.user.user_metadata?.display_name || "";
+    await loadMessages();
   }
 
   signupForm.addEventListener("submit", async (event) => {
@@ -285,6 +339,6 @@ if (!isConfigured) {
       showError(error, "无法读取登录状态。");
       return;
     }
-    return Promise.all([updateSession(data.session), loadMessages()]);
+    return updateSession(data.session);
   }).catch((error) => showError(error, "无法读取登录状态。"));
 }

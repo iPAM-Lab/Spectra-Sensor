@@ -55,12 +55,13 @@ GitHub Actions 只在发布任务中生成网页，不会把生成后的 HTML �
 
 ## 注册留言板与邮件日报
 
-留言板使用 Supabase Auth、Postgres 和 Edge Function，邮件由 Resend 发送。访客可浏览公开留言及站长回复；发表留言必须使用已验证邮箱的账号登录。回复内容由站长在 Supabase Table Editor 中填写对应记录的 `owner_reply` 并设置 `replied_at`，前端账号不具备修改或删除留言、回复的权限。网站只需公开 Supabase 项目 URL 和 publishable/anon key，服务角色密钥及邮件密钥必须保存在 Supabase Secrets 中，不能放进网站文件。
+留言板使用 Supabase Auth、Postgres 和 Edge Function，邮件由 Resend 发送。访客可浏览公开留言及站长回复；发表留言必须使用已验证邮箱的账号登录。已验证的 `yql025@foxmail.com` 账号登录后可在留言卡片下直接发布或编辑站长回复；数据库策略限制只有该账号能更新回复字段，普通访客和其他登录用户不能修改或删除留言、回复。网站只需公开 Supabase 项目 URL 和 publishable/anon key，服务角色密钥及邮件密钥必须保存在 Supabase Secrets 中，不能放进网站文件。
 
 ### 初次配置
 
 1. 创建 Supabase 项目，在 Authentication 设置中开启邮箱验证，并将网站线上地址添加到 Site URL 和 Redirect URLs。GitHub Pages 项目站点的地址通常是 `https://<账号>.github.io/<仓库>/`。
 2. 在 Supabase SQL Editor 执行 `supabase/migrations/20261211000000_guestbook.sql`。也可在初始化并关联 Supabase CLI 项目后运行 `supabase db push`。
+   如果留言板基础表已创建，还需执行 `supabase/migrations/20261211160000_guestbook_admin_replies.sql`，启用站长回复权限。
 3. 编辑 `guestbook-config.js`，填入 Supabase Project URL 和 publishable/anon key。这个 key 会出现在浏览器中，只能使用公开 anon/publishable key，不能填 service role key。
 4. 在 Supabase Authentication 配置 SMTP 邮件服务，确保注册验证邮件能够发出。生产环境不要依赖 Supabase 默认的测试邮件额度。
 5. 在 Resend 验证发件域名并创建 API key。安装 Supabase CLI 后，首次在项目根目录运行 `supabase init`（如果尚无 `supabase/config.toml`），再运行 `supabase login` 和 `supabase link --project-ref <项目ID>`。然后设置服务端密钥并部署函数：
