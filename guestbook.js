@@ -146,6 +146,52 @@ function renderMessages(messages, canReply = false) {
       article.append(replyForm);
     }
 
+    // 站长专属：删除留言
+    if (canReply) {
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "guestbook-delete-button";
+      deleteButton.textContent = "删除留言";
+
+      deleteButton.addEventListener("click", async () => {
+        const confirmed = window.confirm(
+          `确定删除 ${message.display_name} 的这条留言吗？\n\n删除后，留言及其站长回复都将永久删除，无法恢复。`
+        );
+
+        if (!confirmed) return;
+
+        deleteButton.disabled = true;
+        deleteButton.textContent = "正在删除…";
+        setStatus("正在删除留言…");
+
+        const { data, error } = await supabase
+          .from("guestbook_messages")
+          .delete()
+          .eq("id", message.id)
+          .select("id")
+          .maybeSingle();
+
+        if (error) {
+          deleteButton.disabled = false;
+          deleteButton.textContent = "删除留言";
+          showError(error, "删除留言失败。");
+          return;
+        }
+
+        if (!data) {
+          deleteButton.disabled = false;
+          deleteButton.textContent = "删除留言";
+          setStatus("删除失败：没有删除记录，请检查账号权限。", true);
+          return;
+        }
+
+        await loadMessages();
+        setStatus("留言已成功删除。");
+      });
+
+      article.append(deleteButton);
+    }
+
     messagesPanel.append(article);
   });
 }
