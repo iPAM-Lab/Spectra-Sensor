@@ -149,50 +149,75 @@ function renderMessages(messages, canReply = false) {
     }
 
     // 站长专属：删除留言
-    if (canReply) {
-      const deleteButton = document.createElement("button");
-      deleteButton.type = "button";
-      deleteButton.className = "guestbook-delete-button";
-      deleteButton.textContent = "删除留言";
+if (canReply) {
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+  deleteButton.className = "guestbook-delete-button";
+  deleteButton.textContent = "删除留言";
 
-      deleteButton.addEventListener("click", async () => {
-        const confirmed = window.confirm(
-          `确定删除 ${message.display_name} 的这条留言吗？\n\n删除后，留言及其站长回复都将永久删除，无法恢复。`
+  deleteButton.addEventListener("click", async () => {
+    const confirmed = window.confirm(
+      `确定删除 ${message.display_name} 的这条留言吗？\n删除后无法恢复。`
+    );
+
+    if (!confirmed) return;
+
+    deleteButton.disabled = true;
+    deleteButton.textContent = "正在删除…";
+    setStatus("正在删除留言…");
+
+    try {
+      // 检查 Supabase 客户端
+      if (!supabase) {
+        throw new Error("Supabase 客户端尚未初始化，请刷新页面。");
+      }
+
+      // 再次验证当前登录账号
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError) throw userError;
+
+      if (
+        userData.user?.email?.toLowerCase() !== "yql025@foxmail.com" ||
+        !userData.user?.email_confirmed_at
+      ) {
+        throw new Error("当前账号不是经过验证的站长账号。");
+      }
+
+      // 执行删除
+      const { data, error } = await supabase
+        .from("guestbook_messages")
+        .delete()
+        .eq("id", message.id)
+        .select("id")
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!data) {
+        throw new Error(
+          "没有删除任何记录，请检查 Supabase DELETE 权限及 RLS 策略。"
         );
+      }
 
-        if (!confirmed) return;
+      // 重新加载留言
+      await loadMessages();
 
-        deleteButton.disabled = true;
-        deleteButton.textContent = "正在删除…";
-        setStatus("正在删除留言…");
+      setStatus("留言已成功删除。");
 
-        const { data, error } = await supabase
-          .from("guestbook_messages")
-          .delete()
-          .eq("id", message.id)
-          .select("id")
-          .maybeSingle();
+    } catch (error) {
+      console.error("删除留言失败：", error);
+      showError(error, "删除留言失败，请检查数据库权限。");
 
-        if (error) {
-          deleteButton.disabled = false;
-          deleteButton.textContent = "删除留言";
-          showError(error, "删除留言失败。");
-          return;
-        }
-
-        if (!data) {
-          deleteButton.disabled = false;
-          deleteButton.textContent = "删除留言";
-          setStatus("删除失败：没有删除记录，请检查账号权限。", true);
-          return;
-        }
-
-        await loadMessages();
-        setStatus("留言已成功删除。");
-      });
-
-      article.append(deleteButton);
+    } finally {
+      deleteButton.disabled = false;
+      deleteButton.textContent = "删除留言";
     }
+  });
+
+  article.append(deleteButton);
+}
 
     messagesPanel.append(article);
   });
